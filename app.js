@@ -93,10 +93,18 @@ const sessionOptions = {
 
 
 
+app.use((req,res,next) => {
+    res.locals.success = [];
+    res.locals.error = [];
+    res.locals.currUser = null;
+    next();
+});
+
 app.use(session(sessionOptions));
 app.use(flash());
 
 //passport sessions ko bhi use kara hai taki user ko baar baar login na karna pade ek particular session ke liye
+app.use(passport.initialize());
 app.use(passport.session());
 passport.use(new LocalStrategy(User.authenticate())); // Meaning: Passport ke ander jo humne localstrategy create kari hai, jo new user aaye woh localstrategy ke through authenticate hone chahiye
                                                        // aur un users ko authenticate karane ke liye authenticate method use hoga
@@ -106,7 +114,7 @@ passport.deserializeUser(User.deserializeUser()); // removing info related to us
 app.use((req,res,next) => {
     res.locals.success = req.flash("success");
     res.locals.error = req.flash("error");
-    res.locals.currUser = req.user;
+    res.locals.currUser = req.user || null;
     next();
 })
 

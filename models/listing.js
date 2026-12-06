@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 const Review = require("./review.js");
+const { LISTING_CATEGORIES } = require("../utils/categories.js");
 
 const listingSchema = new Schema({
     title: {
@@ -15,6 +16,11 @@ const listingSchema = new Schema({
     price: Number,
     location: String,
     country: String,
+    categories: {
+        type: [String],
+        enum: LISTING_CATEGORIES,
+        default: [],
+    },
     reviews: [
         {
             type: Schema.Types.ObjectId,

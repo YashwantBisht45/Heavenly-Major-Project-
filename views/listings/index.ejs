@@ -7,6 +7,10 @@
             align-items: center;
         }
 
+        .filters-scroll {
+            display: contents;
+        }
+
         .filter{
             text-align: center;
             margin-right: 2rem;
@@ -17,6 +21,11 @@
         .filter:hover {
             opacity: 1;
             cursor: pointer;
+        }
+
+        .filter.active {
+            opacity: 1;
+            border-bottom: 2px solid #222222;
         }
 
         .filter p {
@@ -34,6 +43,45 @@
             display: flex;
             align-items: center;
         }
+
+        @media (max-width: 991.98px) {
+            .filters-scroll {
+                display: flex;
+                flex-wrap: nowrap;
+                align-items: center;
+                overflow-x: auto;
+                gap: 1.25rem;
+                width: 100%;
+                padding-bottom: 0.35rem;
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+            }
+
+            .filters-scroll::-webkit-scrollbar {
+                display: none;
+            }
+
+            .filter {
+                flex: 0 0 auto;
+                margin-right: 0;
+                margin-top: 1rem;
+                white-space: nowrap;
+            }
+
+            .tax-toggle {
+                margin-left: 0;
+                margin-top: 0.75rem;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .tax-toggle {
+                width: 100%;
+                justify-content: center;
+                height: auto;
+                padding: 0.75rem 1rem;
+            }
+        }
     </style>
     <!-- <h3>All Listings</h3> -->
     <!-- <form method="GET" action="/listings/new">
@@ -41,49 +89,55 @@
     </form> -->  
 
     <div id="filters">
-        <div class="filter">
+        <div class="filters-scroll">
+        <div class="filter <%= !selectedCategory ? 'active' : '' %>" data-category="">
+            <div><i class="fa-solid fa-border-all"></i></div>
+            <p>All</p>
+        </div>
+        <div class="filter <%= selectedCategory === 'Trending' ? 'active' : '' %>" data-category="Trending">
             <div><i class="fa-solid fa-fire"></i></div>
             <p>Trending</p>
         </div>
-        <div class="filter">
+        <div class="filter <%= selectedCategory === 'Rooms' ? 'active' : '' %>" data-category="Rooms">
             <div><i class="fa-solid fa-bed"></i></div>
             <p>Rooms</p>
         </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-mountain"></i></i></div>
+        <div class="filter <%= selectedCategory === 'Mountains' ? 'active' : '' %>" data-category="Mountains">
+            <div><i class="fa-solid fa-mountain"></i></div>
             <p>Mountains</p>
         </div>
-        <div class="filter">
+        <div class="filter <%= selectedCategory === 'Iconic Cities' ? 'active' : '' %>" data-category="Iconic Cities">
             <div><i class="fa-solid fa-mountain-city"></i></div>
             <p>Iconic Cities</p>
         </div>
-        <div class="filter">
+        <div class="filter <%= selectedCategory === 'Castles' ? 'active' : '' %>" data-category="Castles">
             <div><i class="fa-brands fa-fort-awesome"></i></div>
             <p>Castles</p>
         </div>
-        <div class="filter">
+        <div class="filter <%= selectedCategory === 'Amazing Pools' ? 'active' : '' %>" data-category="Amazing Pools">
             <div><i class="fa-solid fa-person-swimming"></i></div>
             <p>Amazing Pools</p>
         </div>
-        <div class="filter">
+        <div class="filter <%= selectedCategory === 'Camping' ? 'active' : '' %>" data-category="Camping">
             <div><i class="fa-solid fa-campground"></i></div>
             <p>Camping</p>
         </div>
-        <div class="filter">
+        <div class="filter <%= selectedCategory === 'Farms' ? 'active' : '' %>" data-category="Farms">
             <div><i class="fa-solid fa-cow"></i></div>
             <p>Farms</p>
         </div>
-        <div class="filter">
+        <div class="filter <%= selectedCategory === 'Arctic' ? 'active' : '' %>" data-category="Arctic">
             <div><i class="fa-solid fa-person-snowboarding"></i></div>
             <p>Arctic</p>
         </div>
-        <div class="filter">
+        <div class="filter <%= selectedCategory === 'Domes' ? 'active' : '' %>" data-category="Domes">
             <div><i class="fa-solid fa-igloo"></i></div>
             <p>Domes</p>
         </div>
-        <div class="filter">
+        <div class="filter <%= selectedCategory === 'Boats' ? 'active' : '' %>" data-category="Boats">
             <div><i class="fa-solid fa-sailboat"></i></div>
             <p>Boats</p>
+        </div>
         </div>
 
 
@@ -96,7 +150,10 @@
 
     </div>
     <!-- Replaced this button by bootstrap navbar Add New Listings button -->
-    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
+    <div id="listings-empty" class="alert alert-light border mt-3 <%= allListings.length === 0 ? '' : 'd-none' %>" role="status">
+        No listings found in this category.
+    </div>
+    <div id="listings-container" class="row row-cols-1 row-cols-sm-1 row-cols-md-2 row-cols-lg-3 mt-3">
         <% for(let listing of allListings) { %>
         <a href="/listings/<%= listing._id %>" class="listing-link">
         <div class="card col listing-card">
@@ -118,16 +175,140 @@
 
     <script>
         let taxSwitch = document.getElementById("switchCheckDefault");
-        taxSwitch.addEventListener("change", () => {
+        function applyTaxToggle() {
             let taxInfo = document.getElementsByClassName("tax-info");
-            for(info of taxInfo){
-                if(info.style.display != "inline"){
-                    info.style.display = "inline";
-                }
-                else{
-                    info.style.display = "none";
-                }
+            for (let info of taxInfo) {
+                info.style.display = taxSwitch.checked ? "inline" : "none";
             }
+        }
+        taxSwitch.addEventListener("change", applyTaxToggle);
+
+        let currentCategory = "<%= selectedCategory || '' %>";
+        let currentSearch = "<%= (searchQuery || '').replace(/\\/g, '\\\\').replace(/\"/g, '\\\"') %>";
+        const filterButtons = document.querySelectorAll("#filters .filter[data-category]");
+        const listingsContainer = document.getElementById("listings-container");
+        const listingsEmpty = document.getElementById("listings-empty");
+        const searchForm = document.getElementById("navbar-search-form");
+        const searchInput = document.getElementById("navbar-search-input");
+        const navCategoryInput = document.getElementById("navbar-category-input");
+
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function syncActiveState(category) {
+            currentCategory = category || "";
+            filterButtons.forEach((btn) => {
+                btn.classList.toggle("active", btn.dataset.category === currentCategory);
+            });
+            if (navCategoryInput) {
+                navCategoryInput.value = currentCategory;
+                navCategoryInput.disabled = !currentCategory;
+            }
+        }
+
+        function renderListings(listings) {
+            if (!listings || listings.length === 0) {
+                listingsContainer.innerHTML = "";
+                listingsEmpty.textContent = currentCategory
+                    ? "No listings found in this category."
+                    : "No listings found.";
+                listingsEmpty.classList.remove("d-none");
+                return;
+            }
+
+            listingsEmpty.classList.add("d-none");
+            listingsContainer.innerHTML = listings
+                .map((listing) => {
+                    const id = encodeURIComponent(listing._id);
+                    const imgUrl = escapeHtml(listing.image && listing.image.url ? listing.image.url : "");
+                    const title = escapeHtml(listing.title);
+                    const price = Number(listing.price || 0).toLocaleString("en-IN");
+                    return (
+                        `<a href="/listings/${id}" class="listing-link">` +
+                        `<div class="card col listing-card">` +
+                        `<img src="${imgUrl}" class="card-img-top" alt="Listing_image" style="height: 20rem"/>` +
+                        `<div class="card-img-overlay"></div>` +
+                        `<div class="card-body"><p class="card-text">` +
+                        `<b>${title}</b> <br/>` +
+                        `&#8377; ${price} / Night` +
+                        `<i class="tax-info"> &nbsp; + 18% GST</i>` +
+                        `</p></div></div></a>`
+                    );
+                })
+                .join("");
+
+            applyTaxToggle();
+        }
+
+        function buildListingsUrl(category, query) {
+            const params = new URLSearchParams();
+            if (category) {
+                params.set("category", category);
+            }
+            if (query) {
+                params.set("q", query);
+            }
+            const qs = params.toString();
+            return qs ? `/listings?${qs}` : "/listings";
+        }
+
+        async function loadListings(category, query, pushHistory = true) {
+            const url = buildListingsUrl(category, query);
+            try {
+                const res = await fetch(url, {
+                    headers: { "X-Requested-With": "fetch" }
+                });
+                if (!res.ok) {
+                    window.location.href = url;
+                    return;
+                }
+                const data = await res.json();
+                currentSearch = data.searchQuery || "";
+                if (searchInput) {
+                    searchInput.value = currentSearch;
+                }
+                syncActiveState(data.selectedCategory || "");
+                renderListings(data.listings || []);
+                if (pushHistory) {
+                    history.pushState(
+                        { category: currentCategory, q: currentSearch },
+                        "",
+                        buildListingsUrl(currentCategory, currentSearch)
+                    );
+                }
+            } catch (err) {
+                window.location.href = url;
+            }
+        }
+
+        filterButtons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const clicked = btn.dataset.category || "";
+                const nextCategory = clicked && clicked === currentCategory ? "" : clicked;
+                const query = searchInput ? searchInput.value.trim() : currentSearch;
+                loadListings(nextCategory, query, true);
+            });
+        });
+
+        if (searchForm) {
+            searchForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const query = searchInput ? searchInput.value.trim() : "";
+                loadListings(currentCategory, query, true);
+            });
+        }
+
+        window.addEventListener("popstate", () => {
+            const params = new URLSearchParams(window.location.search);
+            const category = params.get("category") || "";
+            const query = params.get("q") || "";
+            loadListings(category, query, false);
         });
     </script>
 

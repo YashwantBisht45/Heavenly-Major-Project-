@@ -1,4 +1,5 @@
 const Joi = require('joi');
+const { LISTING_CATEGORIES } = require("./utils/categories.js");
 
 module.exports.listingSchema = Joi.object({
     listing : Joi.object({
@@ -8,6 +9,10 @@ module.exports.listingSchema = Joi.object({
         country: Joi.string().required(),
         price: Joi.number().required().min(0),
         image: Joi.string().allow("", null),
+        categories: Joi.alternatives().try(
+            Joi.array().items(Joi.string().valid(...LISTING_CATEGORIES)),
+            Joi.string().valid(...LISTING_CATEGORIES)
+        ).optional(),
     }).required(),
 });
 

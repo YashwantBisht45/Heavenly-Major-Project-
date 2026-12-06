@@ -19,6 +19,40 @@
     padding: 0.5rem 3rem 0.5rem 3rem;
     font-size: 1rem;
   }
+
+  @media (max-width: 991.98px) {
+    #navbar-search-form {
+      width: 100%;
+      margin: 0.5rem 0;
+    }
+
+    .search-inp {
+      padding: 0.5rem 1rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-btn {
+      white-space: nowrap;
+      height: 2.5rem;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    #navbar-search-form {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .search-inp {
+      margin-right: 0 !important;
+      width: 100%;
+    }
+
+    .search-btn {
+      width: 100%;
+    }
+  }
 </style>
 
 
@@ -31,14 +65,29 @@
     <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
       <div class="navbar-nav">
         
-        <a class="nav-link" href="listings">Explore</a>
+        <a class="nav-link" href="/listings">Explore</a>
         <!-- <a class="nav-link" href="/listings/new">Add New Listings</a>
         <a class="nav-link disabled" aria-disabled="true">Disabled</a> -->
       </div>
 
       <div class="navbar-nav ms-auto">
-        <form class="d-flex" role="search">
-          <input class="form-control me-2 search-inp" type="search" placeholder="Search Destinations" aria-label="Search"/>
+        <form class="d-flex" role="search" action="/listings" method="GET" id="navbar-search-form">
+          <input
+            class="form-control me-2 search-inp"
+            type="search"
+            name="q"
+            id="navbar-search-input"
+            value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+            placeholder="Search Destinations"
+            aria-label="Search"
+          />
+          <input
+            type="hidden"
+            name="category"
+            id="navbar-category-input"
+            value="<%= typeof selectedCategory !== 'undefined' ? selectedCategory : '' %>"
+            <%= (typeof selectedCategory !== 'undefined' && selectedCategory) ? '' : 'disabled' %>
+          />
           <button class="btn search-btn" type="submit"><i class="fa-solid fa-magnifying-glass"></i>Search</button>
         </form>
       </div>
@@ -48,10 +97,10 @@
         <a class="nav-link" href="/listings/new">Add New Listings</a>
         <% if(!currUser) { %>
             <a class="nav-link" href="/signup"><b>Signup</b></a>
-            <a class="nav-link" href="login"><b>Login</b></a>
+            <a class="nav-link" href="/login"><b>Login</b></a>
           <% } %>
           <% if(currUser) {%>
-                    <a class="nav-link" href="/logout"><b>Logout</b></a>;
+                    <a class="nav-link" href="/logout"><b>Logout</b></a>
            <% } %>     
       </div>
     </div>

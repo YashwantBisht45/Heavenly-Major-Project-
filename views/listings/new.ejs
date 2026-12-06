@@ -1,6 +1,6 @@
 <% layout("/layouts/boilerplate") %>
 <div class="row mt-3">
-    <div class="col-8 offset-2">
+    <div class="col-12 col-md-10 offset-md-1 col-lg-8 offset-lg-2">
     <br><br>
     <h3>Create a new listing</h3>
     <form method="POST" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data">
@@ -29,13 +29,13 @@
         </div>
         
         <div class="row">
-            <div class="mb-3 col-mid-4">
+            <div class="mb-3 col-12 col-md-4">
                 <label for="price" class="form-label">Price</label>
                 <input name="listing[price]" placeholder="enter price" type="number" class="form-control" required>
                 <div class="invalid-feedback">Please Enter a Valid Price</div>
             </div>
 
-            <div class="mb-3 col-mid-8">
+            <div class="mb-3 col-12 col-md-8">
                 <label for="country" class="form-label">Country</label>
                 <input name="listing[country]" placeholder="enter tcountry" type="text" class="form-control" required>
                 <div class="invalid-feedback">Please Enter a Country Name</div>
@@ -46,6 +46,22 @@
             <label for="location" class="form-label">Location</label>
             <input name="listing[location]" placeholder="enter location" type="text" class="form-control" required>
             <div class="invalid-feedback">Please Enter A Valid Location</div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label d-block">Categories</label>
+            <% for(let category of categoriesList) { %>
+                <div class="form-check form-check-inline">
+                    <input
+                        class="form-check-input"
+                        type="checkbox"
+                        name="listing[categories]"
+                        id="new-cat-<%= category.replace(/\s+/g, '-').toLowerCase() %>"
+                        value="<%= category %>"
+                    >
+                    <label class="form-check-label" for="new-cat-<%= category.replace(/\s+/g, '-').toLowerCase() %>"><%= category %></label>
+                </div>
+            <% } %>
         </div>
 
         <br><br>
