@@ -8,6 +8,7 @@ const mongoose = require("mongoose");
 // const Listing = require("./models/listing.js");
 const path = require("path");
 const methodOverride = require("method-override");
+const ExpressError = require("./utils/ExpressError.js");
 
 
 const Review = require("./models/review.js");
@@ -65,9 +66,15 @@ const store = MongoStore.create({
     touchafter: 24 * 60 * 60,  // it means agar session update nhi hoa toh 24 hours ke baad automatically update ho jayega
 });
 
-store.on("error", () => {
+store.on("error", (err) => {
     console.log("ERROR in Mongo Session", err);
 });
+
+if (store.collectionP) {
+    store.collectionP.catch((err) => {
+        console.log("ERROR in Mongo Session", err);
+    });
+}
 
 
 //Using Sessions
@@ -93,7 +100,6 @@ app.use(session(sessionOptions));
 app.use(flash());
 
 //passport sessions ko bhi use kara hai taki user ko baar baar login na karna pade ek particular session ke liye
-app.use(session(sessionOptions));
 app.use(passport.session());
 passport.use(new LocalStrategy(User.authenticate())); // Meaning: Passport ke ander jo humne localstrategy create kari hai, jo new user aaye woh localstrategy ke through authenticate hone chahiye
                                                        // aur un users ko authenticate karane ke liye authenticate method use hoga
@@ -150,10 +156,21 @@ app.use((req,res,next) => {
 
 app.use((err,req,res,next) => {
     let { statusCode = 500 , message = "Something went wrong" } = err;
+    if (res.headersSent) {
+        return next(err);
+    }
+    if (process.env.NODE_ENV === "production") {
+        console.error(err);
+        const safeMessage = statusCode >= 500 ? "Something went wrong! Please try again later." : message;
+        return res.status(statusCode).render("error.ejs", {
+            err: { statusCode, message: safeMessage }
+        });
+    }
     res.status(statusCode).render("error.ejs", { err } );
     // res.status(statusCode).send(message);
 });
 
-app.listen(8080, () => {
-    console.log("Server is listening to the port 8080");
+const port = process.env.PORT || 8080;
+app.listen(port, () => {
+    console.log(`Server is listening to the port ${port}`);
 });

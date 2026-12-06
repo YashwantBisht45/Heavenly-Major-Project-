@@ -1,11 +1,24 @@
-const  User = require("../models/user");
+const User = require("../models/user");
+
+function getSafeRedirectUrl(url) {
+    if (
+        typeof url === "string" &&
+        url.startsWith("/") &&
+        !url.startsWith("//") &&
+        url !== "/undefined" &&
+        url !== "/null"
+    ) {
+        return url;
+    }
+    return "/listings";
+}
 
 module.exports.renderSignupForm = (req,res) => {
     res.render("users/signup.ejs");
 }
 
 
-module.exports.signup = async(req,res) => {
+module.exports.signup = async(req,res,next) => {
     try{
         let { username, email, password } = req.body;
         const newUser = new User({email,username});
@@ -16,8 +29,11 @@ module.exports.signup = async(req,res) => {
             if(err){
                 return next(err);
             }
+            if(req.session){
+                delete req.session.redirectUrl;
+            }
             req.flash("success", "Welcome to Heavenly!");
-            res.redirect(req.session.redirectUrl);
+            res.redirect("/listings");
         });
     }  catch(err){
         req.flash("error", err.message);
@@ -31,7 +47,10 @@ module.exports.renderLoginForm = (req,res) =>{
 
 module.exports.login = async (req, res) => {
     req.flash("success", "Welcome back to Heavenly! You are logged in!");
-    let redirectUrl = res.locals.redirectUrl || "/listings";
+    const redirectUrl = getSafeRedirectUrl(res.locals.redirectUrl);
+    if(req.session){
+        delete req.session.redirectUrl;
+    }
     res.redirect(redirectUrl);
 };
 
